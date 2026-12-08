@@ -14,3 +14,9 @@
   Cache-Control: public, max-age=604800
 /fonts/*
   Cache-Control: public, max-age=604800
+
+# Cloudflare sends no type for .mrpack, so Chrome shows the zip as text.
+# Force a download. Prism and servers only read the body.
+/files/create-mod-all.mrpack
+  Content-Type: application/x-modrinth-modpack+zip
+  Content-Disposition: attachment; filename="create-mod-all.mrpack"
