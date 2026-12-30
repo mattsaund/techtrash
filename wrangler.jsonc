@@ -10,7 +10,7 @@
     "binding": "ASSETS"
   },
   "d1_databases": [
-    // Blog posts, flags, comments and pages, plus the first blog's unused topics.
+    // Blog posts, flags, comments, pages and treats, plus the first blog's unused topics.
     // Created on first deploy.
     { "binding": "DB" }
   ],
@@ -37,7 +37,9 @@
     // blog comments per IP
     { "name": "COMMENT_LIMITER", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } },
     // shared disk writes per IP (saves, renames, deletes...)
-    { "name": "DISK_LIMITER", "namespace_id": "1003", "simple": { "limit": 60, "period": 60 } }
+    { "name": "DISK_LIMITER", "namespace_id": "1003", "simple": { "limit": 60, "period": 60 } },
+    // Rebel's treats per IP
+    { "name": "TREAT_LIMITER", "namespace_id": "1004", "simple": { "limit": 30, "period": 60 } }
   ],
   // Admin emails through the domain's Email Routing (server/notify.js). The recipient
   // is the NOTIFY_TO secret and never goes in the repo (README.md, "Deploying").

@@ -528,6 +528,20 @@
   --site-cover:    16 / 9;  /* card cover (a blog's first picture) */
   --site-tile:     160px;   /* min Pictures tile width */
   --site-side:     272px;   /* Home's sidebar (featured blogs) */
+  --site-rebel-w:   64px;   /* one frame of Rebel (img/rebel.png) */
+  --site-rebel-h:   44px;
+  --site-rebel-room: 160px; /* least width he gets to walk in */
+  /* His page fits the window without scrolling. The gaps close up in a short
+     one, and his photo gets the height the words and 8 gaps leave. 0.679 is
+     its shape, 500px keeps it sharp. */
+  --site-rebel-gap: clamp(8px, 1.5dvh, 16px);
+  --site-rebel-words:   286px;
+  --site-rebel-words-s: 230px;   /* ...on a phone, where they're smaller */
+  --site-rebel-photo: clamp(96px, (100dvh - var(--site-rebel-words) - 8 * var(--site-rebel-gap)) * 0.679, 500px);
+  /* The space beside it for his nicknames. At least the longest one's width,
+     and capped so they stay near him. */
+  --site-rebel-side: 11ch;
+  --site-rebel-around: calc(var(--site-rebel-photo) + 704px);
   --site-float:    50%;     /* max width of a floated picture in a post */
   --site-editor:   360px;   /* editor min height */
   --site-editor-short: 96px; /* ...for a line or two (the tagline) */
@@ -568,6 +582,7 @@
   --site-fg:     #e7eaef;               /* text */
   --site-fg-2:   #98a2b0;               /* quieter text (descriptions, labels) */
   --site-fg-3:   #5e6874;               /* quietest text (dates, the footer) */
+  --site-white:  #ffffff;               /* the words on Rebel's page */
   --site-shade:  rgba(0, 0, 0, 0.85);   /* dims the page behind the picture viewer */
 
   /* Six hues, all readable on black. Only used through .hue-1 to .hue-6.

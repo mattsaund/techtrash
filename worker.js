@@ -10,7 +10,7 @@
 //                                      (JSON 404 under /api/)
 //
 // API writes and the desktop WebSocket must come from this origin. Blog writes are
-// admin-only, except comments. The admin can lock the desktop or block visitors (server/disk.js).
+// admin-only, except comments and treats. The admin can lock the desktop or block visitors (server/disk.js).
 
 import { adminOnly, isAdmin, logoff, logon, visitorTag } from "./server/admin.js";
 import * as blog from "./server/blog.js";
@@ -19,7 +19,7 @@ import { apiError, clientKey, fresh, fromThisSite } from "./server/http.js";
 
 export { Desktop } from "./server/desktop.js";
 
-// "<method> <path>" under /api/blog/. Reads are public, writes admin-only except comments.
+// "<method> <path>" under /api/blog/. Reads are public, writes admin-only except PUBLIC_WRITES.
 const BLOG = {
   "GET posts": blog.listPosts,     // handler checks admin for ?drafts
   "POST posts": blog.createPost,
@@ -35,7 +35,10 @@ const BLOG = {
   "DELETE comment": blog.deleteComment,
   "GET page": blog.getPage,
   "PUT page": blog.savePage,
+  "GET treats": blog.countTreats,
+  "POST treats": blog.leaveTreat,        // public, rate-limited
 };
+const PUBLIC_WRITES = new Set([blog.createComment, blog.leaveTreat]);
 
 // LIMITS.picture, or LIMITS.sound for the admin (public/js/items.js), plus 64 KB.
 const MAX_UPLOAD = 4 * 1024 * 1024 + 64 * 1024;
@@ -94,7 +97,7 @@ async function route(request, env, ctx) {
 
   if (pathname.startsWith("/api/blog/")) {
     const handler = BLOG[`${reading ? "GET" : method} ${pathname.slice("/api/blog/".length)}`];
-    if (handler) return reading || handler === blog.createComment ? handler(request, env, ctx) : adminOnly(request, env, handler);
+    if (handler) return reading || PUBLIC_WRITES.has(handler) ? handler(request, env, ctx) : adminOnly(request, env, handler);
   }
   if (reading && pathname.startsWith("/blog/img/")) {
     const name = pathname.slice("/blog/img/".length);

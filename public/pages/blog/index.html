@@ -17,7 +17,14 @@
         path = decodeURIComponent(location.search.slice(1)).split("/").filter(Boolean);
       } catch {}
       const [first, ...rest] = path;
-      const urls = ["/api/me", "/api/blog/page?name=tagline", "/api/blog/page?name=footer", "/api/blog/page?name=blinkies"];
+      const urls = ["/api/me"];
+      if (first === "rebel") {
+        // his page has the stars and nothing else around it (memorial.js, sky/space.js)
+        document.documentElement.classList.add("is-memorial");
+        urls.push("/api/blog/treats");
+        // his photo, sooner than memorial.js asks for it
+        Object.assign(new Image(), { fetchPriority: "high", src: "/img/rebel-photo.webp" });
+      } else urls.push("/api/blog/page?name=tagline", "/api/blog/page?name=footer", "/api/blog/page?name=blinkies");
       if (!first) urls.push("/api/blog/page?name=home", "/api/blog/page?name=bulletin", "/api/blog/posts?featured");
       else if (first === "blog" && rest.length === 1) urls.push(`/api/blog/post?slug=${encodeURIComponent(rest[0])}`);
       else if ((first === "blog" && !rest.length) || first === "flag") urls.push("/api/blog/posts", "/api/blog/flags");
@@ -48,6 +55,7 @@
   <link rel="modulepreload" href="/js/shrink-image.js">
   <script type="module" src="/pages/blog/sky/space.js"></script>
   <script type="module" src="/pages/blog/blog.js"></script>
+  <script type="module" src="/pages/blog/rebel.js"></script>
 </head>
 <body>
   <!-- Planets and stars (sky/space.js). -->
@@ -70,7 +78,7 @@
 
   <!-- Headline panel. frame.js clones it onto every page. -->
   <template id="hero">
-    <section class="panel">
+    <section class="panel hero">
       <h1 class="title" aria-label="Techtrash">
         <span aria-hidden="true"><span class="title__letter hue-1">T</span><span class="title__letter hue-2">e</span><span class="title__letter hue-3">c</span><span class="title__letter hue-4">h</span><span class="title__letter hue-5">t</span><span class="title__letter hue-6">r</span><span class="title__letter hue-1">a</span><span class="title__letter hue-2">s</span><span class="title__letter hue-3">h</span></span>
       </h1>
@@ -82,6 +90,8 @@
         <a class="button hue-4" href="?blog" data-view="blog">Blog</a>
         <a class="button hue-6" href="?pictures" data-view="pictures">Pictures</a>
         <a class="button hue-2" href="?about" data-view="about">About me</a>
+        <!-- Rebel walks here (rebel.js). Clicking him opens his page. -->
+        <div class="rebel"></div>
       </div>
     </section>
   </template>

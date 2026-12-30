@@ -36,6 +36,8 @@ public/pages/blog/content.js   what a blog is made of (cleaning, players, Markdo
 public/pages/blog/viewer.js    the picture viewer
 public/pages/blog/sound.js     the sound player
 public/pages/blog/footer.js    the footer's words and blinkies
+public/pages/blog/rebel.js     my dog Rebel, walking along the title panel
+public/pages/blog/memorial.js  his page, with the treat counter
 public/pages/blog/sky/         the planets and stars, drawn with cosmos.js
 
 public/programs/               the File Browser (and the Recycle Bin), Notepad,
@@ -57,7 +59,8 @@ worker.js                      the server (which address goes where)
 server/desktop.js              the shared desktop
 server/disk.js                 its disk, with everything anyone saves on it
 server/admin.js                the admin's log on
-server/blog.js                 blogs, drafts, flags, comments, pictures, sounds
+server/blog.js                 blogs, drafts, flags, comments, pictures, sounds,
+                               Rebel's treats
 server/feed.js                 /rss.xml
 server/notify.js               emails me about new comments and desktop saves
 server/media.js                what kind of file something is, and sending part

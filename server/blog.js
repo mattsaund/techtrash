@@ -6,7 +6,8 @@
 // a published post or a page uses one, admin-only before that, so draft media stays private even
 // if the URL is guessed. Deleted once nothing uses them.
 //
-// Public, drafts aside. Comments are limited by COMMENT_LIMITER (5/min per IP).
+// Public, drafts aside. Per IP, COMMENT_LIMITER allows 5 comments a minute and
+// TREAT_LIMITER 30 treats.
 //   GET    /api/blog/posts[?limit=]      published posts, newest first, with excerpt,
 //                                        cover picture, flags and comment count
 //   GET    /api/blog/posts?featured      starred posts, in the admin's order
@@ -16,6 +17,8 @@
 //   GET    /api/blog/page?name=          home, bulletin, about, tagline, footer or blinkies
 //                                        ("" until written)
 //   POST   /api/blog/comments            { post, parent, name, body }
+//   GET    /api/blog/treats              { treats }, how many Rebel has
+//   POST   /api/blog/treats              leaves him one, same answer
 //
 // Admin-only, checked in worker.js. Drafts are checked here.
 //   GET    /api/blog/posts?drafts        drafts, same shape
@@ -87,6 +90,10 @@ export function ensureSchema(env) {
         name TEXT PRIMARY KEY,
         body TEXT NOT NULL,
         updated INTEGER
+      )`),
+      env.DB.prepare(`CREATE TABLE IF NOT EXISTS counters (
+        name TEXT PRIMARY KEY,
+        count INTEGER NOT NULL
       )`),
       env.DB.prepare("CREATE INDEX IF NOT EXISTS comments_by_post ON comments (post_id)"),
       env.DB.prepare("CREATE INDEX IF NOT EXISTS posts_by_flag ON post_flags (flag_id)"),
@@ -635,6 +642,24 @@ export async function deleteComment(request, env) {
   await ensureSchema(env);
   await env.DB.prepare("UPDATE comments SET deleted = 1, name = '', body = '' WHERE id = ?").bind(idParam(request)).run();
   return done();
+}
+
+// --- Rebel's treats --------------------------------------------------------------
+
+export const countTreats = readOnly(async (request, env) => {
+  const row = await env.DB.prepare("SELECT count FROM counters WHERE name = 'treats'").first();
+  return fresh({ treats: row?.count ?? 0 });
+});
+
+export async function leaveTreat(request, env) {
+  const { success } = await env.TREAT_LIMITER.limit({ key: clientKey(request) });
+  if (!success) return apiError(429, "That's a lot of treats. Wait a minute, then leave some more.");
+  await ensureSchema(env);
+  // one statement, so treats left at the same moment all count
+  const row = await env.DB.prepare(
+    "INSERT INTO counters (name, count) VALUES ('treats', 1) ON CONFLICT (name) DO UPDATE SET count = count + 1 RETURNING count",
+  ).first();
+  return fresh({ treats: row.count });
 }
 
 // --- pages -----------------------------------------------------------------------

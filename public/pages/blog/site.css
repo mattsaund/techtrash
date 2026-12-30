@@ -189,6 +189,77 @@ a:hover { color: var(--site-fg); }
 }
 .title__letter { color: var(--hue); }
 
+/* Rebel's strip (rebel.js). It fills the panel's bottom edge from the
+   last button to the right side. On phones it's a row of its own. */
+.rebel {
+  position: relative;
+  flex: 1 1 var(--site-rebel-room);
+  align-self: flex-end;
+  height: var(--site-rebel-h);
+  margin: 0 calc(-1 * var(--site-pad)) calc(-1 * var(--site-pad)) 0;
+  pointer-events: none;
+}
+/* A link to his page. Only he's clickable, not the strip. */
+.rebel__dog { position: absolute; bottom: 0; pointer-events: auto; }
+.rebel__dog canvas {
+  display: block;
+  width: var(--site-rebel-w);
+  height: var(--site-rebel-h);
+  image-rendering: pixelated;
+}
+
+/* --- Rebel's page ------------------------------------------ *
+   ?rebel (memorial.js). Centered in the window over the stars, with no
+   panels and no footer. index.html sets .is-memorial. */
+.is-memorial body { display: grid; align-content: center; }
+.is-memorial .page { width: 100%; }
+.is-memorial .foot,
+.is-memorial .page > .meta { display: none; }   /* .meta is "Loading..." */
+.memorial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--site-rebel-gap);
+  padding-bottom: var(--site-gap);
+  color: var(--site-white);
+  text-align: center;
+}
+.memorial a { color: inherit; }
+.memorial a:hover { color: var(--hue); }
+.memorial__words {
+  font: 500 var(--fs-site-title)/var(--lh-site-title) var(--font-site);
+  letter-spacing: var(--ls-site-title);
+}
+/* His picture, with his nicknames in the space on both sides. The sides keep
+   room for the longest one, so in a narrow window the picture shrinks. */
+.memorial__around {
+  display: grid;
+  grid-template-columns: minmax(var(--site-rebel-side), 1fr) minmax(0, var(--site-rebel-photo)) minmax(var(--site-rebel-side), 1fr);
+  gap: var(--sp-16);
+  width: 100%;
+  max-width: var(--site-rebel-around);
+  font: 400 var(--fs-site-sub)/var(--lh-site-sub) var(--font-site);
+}
+.memorial__photo { width: 100%; }
+.memorial__side { position: relative; }
+/* memorial.js sets --across and --down. Moving back by the same share keeps
+   a name inside, whatever its length. */
+.memorial__name {
+  --across: 0%;
+  --down: 0%;
+  position: absolute;
+  top: var(--down);
+  left: var(--across);
+  transform: translate(calc(-1 * var(--across)), calc(-1 * var(--down)));
+  color: var(--hue);
+  white-space: nowrap;
+}
+.memorial__dates { font: 400 var(--fs-site-label)/var(--lh-site-label) var(--font-site); }
+.memorial__treats {
+  margin-top: var(--site-rebel-gap);
+  font: 400 var(--fs-site-sub)/var(--lh-site-sub) var(--font-site);
+}
+
 /* A blog's title, on its own page. */
 .head {
   font: 500 var(--fs-site-head)/var(--lh-site-head) var(--font-site);
@@ -860,11 +931,34 @@ a.tag:hover { color: var(--site-fg); }
     --site-pad: var(--site-pad-s);
     --site-card-pad: var(--site-card-pad-s);
     --site-title-trim: var(--site-title-trim-s);
+    --site-rebel-words: var(--site-rebel-words-s);
   }
   .title {
     font-size: var(--fs-site-title-s);
     line-height: var(--lh-site-title-s);
     letter-spacing: var(--ls-site-title-s);
+  }
+  /* the headline goes in the middle, with Rebel under it */
+  .hero { text-align: center; }
+  .hero > .button-row, .hero .lede > .button-row { justify-content: center; }
+  .hero .writing-form { text-align: start; }
+  .rebel {
+    flex: none;
+    width: calc(100% + 2 * var(--site-pad));
+    margin-left: calc(-1 * var(--site-pad));
+  }
+  /* each line of Rebel's page fits across */
+  .memorial__words {
+    font-size: var(--fs-site-head);
+    line-height: var(--lh-site-head);
+    letter-spacing: var(--ls-site-head);
+  }
+  .memorial__dates { font-size: var(--fs-site-body); }
+  .memorial__around {
+    gap: var(--sp-8);
+    width: calc(100% + 2 * var(--sp-8));   /* into the page's padding, the names need it */
+    font-size: var(--fs-site-body);
+    line-height: var(--lh-site-body);
   }
   .planet { transform: scale(var(--site-art-scale-s)); }
   /* too narrow to wrap text around pictures */

@@ -1,7 +1,7 @@
 // Background sky. cosmos.js planets and asteroids plus seeded, twinkling stars.
 // cosmos/planet.js is copied unchanged from github.com/mattsaund/cosmos.js.
 // Planets use 2x rows at half glyph size (--site-art-scale) for finer detail.
-// Reduced motion stops the turning and twinkling.
+// Reduced motion stops the turning and twinkling. Rebel's page only gets the stars.
 
 // Settings from the cosmos.js editor (msaunders.dev/cosmos), same names. The
 // site sets rows (2x the editor's), wide (width/height), hue and place (site.css).
@@ -25,6 +25,7 @@ const STAR_SEED = 2026;   // same sky every visit
 const FRAME_MS = 100;     // 10 fps is plenty for slow turning
 const TURNS = 16;         // angles sampled to find every cell a planet covers
 const CLEAR = 6;          // px between a star and a planet
+const WORD_AIR = 24;      // px between a star and the words on Rebel's page
 const ROCK_AIR = 12;      // px between an asteroid and the column or window edge
 const ROCK_LEAST = 40;    // px, smaller asteroids are hidden
 const SHAPE_SLACK = 0.02; // glyph aspect drift (2%) that triggers a rebuild
@@ -106,7 +107,8 @@ function build(planet, shape) {
 }
 
 const planets = [];
-for (const { place, hue, side, across, at, rows, wide, ...settings } of PLANETS) {
+const starsOnly = document.documentElement.classList.contains("is-memorial");
+for (const { place, hue, side, across, at, rows, wide, ...settings } of starsOnly ? [] : PLANETS) {
   const pre = document.createElement("pre");
   pre.className = `planet ${place} ${hue}`;
   sky.append(pre);
@@ -127,7 +129,7 @@ for (const planet of planets) {
   await idle();
   build(planet, built);
 }
-built = planets[0].renderer.aspect();
+built = planets[0]?.renderer.aspect() ?? built;
 
 // Fits each asteroid in its strip, up to planet size. Hidden when the strip is
 // too thin (phones) rather than covering text.
@@ -223,11 +225,18 @@ const stars = Array.from({ length: STARS }, () => {
   return star;
 });
 
+// Rebel's page has no panels to dim the stars behind its words, and a star
+// beside a word reads as a * or a +.
+const onWords = (x, y, words) => words.some((box) =>
+  x > box.left - WORD_AIR && x < box.right + WORD_AIR && y > box.top - WORD_AIR && y < box.bottom + WORD_AIR);
+
 function placeStars() {
   const { width, height } = sky.getBoundingClientRect();
   const shapes = planets.filter((planet) => !planet.pre.hidden).map((planet) => ({ ...planet, rect: planet.pre.getBoundingClientRect() }));
+  const words = [...document.querySelectorAll(".memorial > :not(.memorial__around), .memorial__name")].map((word) => word.getBoundingClientRect());
   // test the glyph's center, not its corner
   const glyph = stars[0].getBoundingClientRect();
+  const taken = (x, y) => onPlanet(x, y, shapes) || onWords(x, y, words);
   const spot = seeded(STAR_SEED + 1);
   for (const star of stars) {
     let x;
@@ -236,7 +245,7 @@ function placeStars() {
     do {
       x = spot() * width;
       y = spot() * height;
-    } while (onPlanet(x + glyph.width / 2, y + glyph.height / 2, shapes) && ++tries < 50);
+    } while (taken(x + glyph.width / 2, y + glyph.height / 2) && ++tries < 50);
     star.style.left = `${((x / width) * 100).toFixed(2)}%`;
     star.style.top = `${((y / height) * 100).toFixed(2)}%`;
   }
@@ -259,7 +268,7 @@ keepRound();   // before the first frame is on screen
 document.fonts.addEventListener("loadingdone", keepRound);
 setInterval(keepRound, RECHECK_MS);
 
-if (!still) {
+if (!still && planets.length) {
   let last = 0;
   const tick = (now) => {
     if (now - last >= FRAME_MS) {

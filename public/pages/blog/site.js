@@ -13,6 +13,7 @@ export const to = {
   flags: (slugs) => (slugs.length ? `?flag/${slugs.map(slug).join("/")}` : "?blog"),
   pictures: "?pictures",
   about: "?about",
+  rebel: "?rebel",
   drafts: "?drafts",
   post: (post) => `?blog/${slug(post)}`,
   write: "?write",

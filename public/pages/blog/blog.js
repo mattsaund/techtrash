@@ -6,6 +6,7 @@
 //   ?flag/<flag>/...  the Blog, only blogs with those flags
 //   ?pictures         every picture on the site
 //   ?about            About me
+//   ?rebel            Rebel's page, from clicking him
 //   ?drafts           admin's drafts
 //   ?blog/<blog>      a blog and its comments
 //   ?write            admin, new blog
@@ -21,8 +22,9 @@ import { Gone, admin, goTo, to, whereNow } from "./site.js";
 import { api, backTo, el } from "./util.js";
 import { showPictureFromAddress, watchPictures } from "./viewer.js";
 
-// Admin only, loaded on demand.
+// Loaded on demand. The editor is admin only.
 const showEditor = async (postSlug) => (await import("./write.js")).showEditor(postSlug);
+const showMemorial = async () => (await import("./memorial.js")).showMemorial();
 
 // Old numeric URLs. ?post=3 goes to its slug, ?topic=2 and ?flag=1 to the Blog.
 async function numbered(old) {
@@ -54,6 +56,7 @@ try {
     if (location.hash.startsWith("#comment")) document.querySelector(location.hash)?.scrollIntoView({ block: "center" });
   }
   else if (first === "flag") await showFront("blog");
+  else if (first === "rebel") await showMemorial();
   // non-admins on admin routes get the public page
   else if (first === "drafts") await (admin ? showDrafts() : goTo(to.blog));
   else if (first === "write") await (admin ? showEditor() : goTo(to.blog));
